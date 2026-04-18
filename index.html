@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Genesis Heritage Archive — 수장고</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #080808;
+      --dark: #111111;
+      --card: #141414;
+      --border: #242424;
+      --gold: #C8A96E;
+      --gold-dim: rgba(200,169,110,0.15);
+      --white: #f0f0f0;
+      --gray: #7a7a7a;
+      --gray-light: #b0b0b0;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 3px; height: 3px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--border); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+    /* ── HEADER ── */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 18px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(8,8,8,0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-size: 13px; font-weight: 300;
+      letter-spacing: 0.35em; text-transform: uppercase;
+    }
+    .logo-dot { color: var(--gold); margin: 0 6px; }
+    .nav-tag {
+      font-size: 10px; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--gray);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 120px 48px 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(to bottom, transparent 40%, rgba(8,8,8,0.9) 100%),
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 40px,
+          rgba(200,169,110,0.018) 40px,
+          rgba(200,169,110,0.018) 41px
+        );
+    }
+    .hero-label {
+      font-size: 10px; letter-spacing: 0.5em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 20px; position: relative;
+    }
+    .hero-title {
+      font-size: clamp(52px, 9vw, 128px);
+      font-weight: 200; letter-spacing: 0.01em;
+      line-height: 0.92; margin-bottom: 40px;
+      position: relative;
+    }
+    .hero-title em { font-style: normal; color: var(--gold); }
+    .hero-desc {
+      max-width: 480px; font-size: 13px; color: var(--gray);
+      line-height: 1.9; margin-bottom: 56px; position: relative;
+    }
+    .hero-stats {
+      display: flex; gap: 56px; position: relative;
+    }
+    .stat { display: flex; flex-direction: column; gap: 4px; }
+    .stat-num {
+      font-size: 34px; font-weight: 200;
+      letter-spacing: 0.04em; color: var(--white);
+    }
+    .stat-label {
+      font-size: 9px; letter-spacing: 0.3em;
+      text-transform: uppercase; color: var(--gray);
+    }
+    .hero-cta {
+      position: absolute; bottom: 48px; left: 48px;
+      display: flex; align-items: center; gap: 14px;
+      font-size: 9px; letter-spacing: 0.35em;
+      text-transform: uppercase; color: var(--gray);
+    }
+    .hero-cta::before {
+      content: '';
+      display: block; width: 36px; height: 1px; background: var(--gold);
+    }
+
+    /* ── ARCHIVE ── */
+    .archive { padding: 80px 48px; }
+    .archive-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 40px; padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      gap: 16px; flex-wrap: wrap;
+    }
+    .section-label {
+      font-size: 10px; letter-spacing: 0.4em;
+      text-transform: uppercase; color: var(--gold);
+    }
+    .filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .count-txt { font-size: 10px; color: var(--gray); letter-spacing: 0.15em; margin-right: 8px; }
+    .filter-btn {
+      background: none; border: 1px solid var(--border);
+      color: var(--gray); padding: 5px 14px;
+      font-size: 9px; letter-spacing: 0.2em;
+      text-transform: uppercase; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .filter-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(200,169,110,0.07); }
+
+    /* ── GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 2px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card); cursor: pointer;
+      overflow: hidden; position: relative;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.6); z-index: 2; }
+    .card-image {
+      width: 100%; aspect-ratio: 16/10;
+      background: var(--dark); position: relative; overflow: hidden;
+    }
+    .card-image img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .card:hover .card-image img { transform: scale(1.04); }
+    .card-image::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(8,8,8,0.75) 0%, transparent 55%);
+      pointer-events: none;
+    }
+    /* placeholder */
+    .ph {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(145deg, #111 0%, #181818 100%);
+      position: relative;
+    }
+    .ph::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(200,169,110,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(200,169,110,0.035) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .ph-num {
+      font-size: 72px; font-weight: 100;
+      color: rgba(200,169,110,0.12);
+      letter-spacing: -0.03em; user-select: none; position: relative;
+    }
+    .card-tag {
+      position: absolute; top: 10px; left: 10px;
+      font-size: 8px; letter-spacing: 0.2em;
+      text-transform: uppercase; padding: 3px 8px; z-index: 2;
+    }
+    .tag-concept { background: rgba(90,130,220,0.85); color: #fff; }
+    .tag-production { background: rgba(60,60,60,0.9); color: #ccc; }
+    .tag-special { background: rgba(200,169,110,0.9); color: #000; }
+    .tag-ev { background: rgba(40,180,120,0.85); color: #fff; }
+    .card-body { padding: 16px 18px 20px; border-top: 1px solid var(--border); }
+    .card-no {
+      font-size: 9px; letter-spacing: 0.35em;
+      color: var(--gold); margin-bottom: 7px;
+    }
+    .card-model {
+      font-size: 14px; font-weight: 400;
+      letter-spacing: 0.02em; color: var(--white);
+      margin-bottom: 3px; line-height: 1.3;
+    }
+    .card-year { font-size: 11px; color: var(--gray); letter-spacing: 0.1em; }
+    .card-excerpt {
+      font-size: 10px; color: var(--gray);
+      margin-top: 10px; line-height: 1.75;
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    /* ── MODAL ── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.94);
+      z-index: 200; display: flex;
+      align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 20px;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--card);
+      max-width: 880px; width: 100%;
+      max-height: 92vh; overflow-y: auto;
+      display: grid; grid-template-columns: 1fr 1fr;
+      position: relative;
+      transform: translateY(24px);
+      transition: transform 0.3s ease;
+    }
+    .overlay.open .modal { transform: translateY(0); }
+    .modal-img-wrap {
+      position: sticky; top: 0;
+      height: fit-content;
+    }
+    .modal-img-area {
+      aspect-ratio: 1;
+      background: var(--dark);
+      overflow: hidden;
+    }
+    .modal-img-area img { width: 100%; height: 100%; object-fit: cover; }
+    .modal-img-area .ph { height: 100%; }
+    .modal-img-area .ph-num { font-size: 110px; }
+    .modal-body { padding: 44px 36px; display: flex; flex-direction: column; }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px;
+      background: none; border: none; color: var(--gray);
+      font-size: 20px; cursor: pointer; z-index: 10;
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--white); }
+    .m-no {
+      font-size: 9px; letter-spacing: 0.4em;
+      color: var(--gold); text-transform: uppercase; margin-bottom: 14px;
+    }
+    .m-model {
+      font-size: 24px; font-weight: 300;
+      letter-spacing: 0.03em; line-height: 1.2; margin-bottom: 6px;
+    }
+    .m-year {
+      font-size: 13px; color: var(--gray);
+      letter-spacing: 0.15em; margin-bottom: 32px;
+      padding-bottom: 28px; border-bottom: 1px solid var(--border);
+    }
+    .m-story-label {
+      font-size: 8px; letter-spacing: 0.4em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 12px;
+    }
+    .m-story-en {
+      font-size: 12px; color: var(--gray-light);
+      line-height: 1.95; margin-bottom: 28px;
+    }
+    .m-story-kr {
+      font-size: 12px; color: var(--gray);
+      line-height: 1.95; padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .modal-nav {
+      display: flex; gap: 10px; margin-top: auto; padding-top: 32px;
+    }
+    .mnav-btn {
+      flex: 1; background: none;
+      border: 1px solid var(--border);
+      color: var(--gray); padding: 11px;
+      font-size: 9px; letter-spacing: 0.2em;
+      text-transform: uppercase; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mnav-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+    .mnav-btn:disabled { opacity: 0.25; cursor: default; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 40px 48px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-logo { font-size: 12px; letter-spacing: 0.4em; text-transform: uppercase; font-weight: 300; }
+    .footer-note { font-size: 9px; color: var(--gray); letter-spacing: 0.15em; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      header { padding: 16px 20px; }
+      .hero { padding: 100px 20px 60px; }
+      .archive { padding: 60px 20px; }
+      .hero-stats { gap: 28px; flex-wrap: wrap; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1px; }
+      .modal { grid-template-columns: 1fr; }
+      .modal-img-wrap { position: relative; }
+      .modal-img-area { aspect-ratio: 16/9; }
+      .modal-img-area .ph { aspect-ratio: 16/9; height: auto; }
+      .modal-body { padding: 28px 20px; }
+      footer { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">GENESIS<span class="logo-dot">·</span>HERITAGE ARCHIVE</div>
+  <div class="nav-tag">수장고 컬렉션 — 48 Vehicles</div>
+</header>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <p class="hero-label">Genesis Heritage Archive — 수장고</p>
+  <h1 class="hero-title">A LEGACY<br>IN <em>MOTION</em></h1>
+  <p class="hero-desc">
+    2002년부터 현재까지, 제네시스의 역사를 만들어온 48대의 차량이 이곳에 보존되어 있습니다.
+    컨셉카부터 한정 에디션, 의전 차량까지 — 브랜드의 궤적을 담은 헤리티지 아카이브입니다.
+  </p>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num">48</span><span class="stat-label">Vehicles</span></div>
+    <div class="stat"><span class="stat-num">1999</span><span class="stat-label">Origins</span></div>
+    <div class="stat"><span class="stat-num">2024</span><span class="stat-label">Present</span></div>
+    <div class="stat"><span class="stat-num">25+</span><span class="stat-label">Years</span></div>
+  </div>
+  <div class="hero-cta">Scroll to Explore</div>
+</section>
+
+<section class="archive">
+  <div class="archive-header">
+    <p class="section-label">Vehicle Archive — 차량 아카이브</p>
+    <div class="filter-row">
+      <span class="count-txt" id="count-txt">48 Vehicles</span>
+      <button class="filter-btn active" data-f="all">All</button>
+      <button class="filter-btn" data-f="concept">Concept</button>
+      <button class="filter-btn" data-f="production">Production</button>
+      <button class="filter-btn" data-f="special">Special Ed.</button>
+      <button class="filter-btn" data-f="ev">EV</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div class="modal-img-wrap">
+      <div class="modal-img-area" id="modal-img"></div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Genesis · 수장고</div>
+  <div class="footer-note">Heritage Archive — 48 Vehicles — Internal Documentation</div>
+</footer>
+
+<script>
+const vehicles = [
+  { no:1, model:"HCD-7", year:2002, cat:"concept",
+    en:"What does it take for a Korean automaker to announce it belongs in the luxury tier? Unveiled at the 2002 Chicago Auto Show, the HCD-7 was designed at Hyundai's California Design Center in Fountain Valley. The HCD-7 was the first Hyundai concept to directly challenge European full-size luxury sedans, signaling the long-term ambition that would eventually produce the Genesis G90.",
+    kr:"HCD-7은 2002년 시카고 오토쇼에서 공개되었으며, 캘리포니아 파운틴밸리에 위치한 현대 디자인 센터에서 개발되었다. HCD-7은 유럽 대형 럭셔리 세단에 정면으로 도전한 현대 최초의 컨셉카였다. 훗날 제네시스 G90으로 이어지는 장기적 럭셔리 전략의 출발점이 된 모델이다." },
+  { no:2, model:"HCD-8", year:2004, cat:"concept",
+    en:"What will change when a brand adopts performance enhancement as its new strategy? The HCD-8 debuted at the 2004 North American International Auto Show in Detroit — the first concept from Hyundai's new Design and Technical Center in Irvine, California. Its proportions and layout directly influenced the Genesis Coupe launched in 2009.",
+    kr:"HCD-8은 2004년 디트로이트 북미 국제 오토쇼에서 공개되었다. 현대가 캘리포니아 어바인에 설립한 디자인·기술 센터 최초의 컨셉카였다. HCD-8의 비례와 레이아웃은 2009년 출시된 제네시스 쿠페에 직접 반영되었으며, 현대 최초의 후륜구동 스포츠카를 위한 컨셉 설계도로 평가된다." },
+  { no:3, model:"Genesis Concept", year:2007, cat:"concept",
+    en:"What marks the moment a brand steps into the world of luxury? Unveiled at the 2007 New York Auto Show, Concept Genesis marked Hyundai's entry into the premium sedan segment. Built on a rear-wheel-drive platform with a Tau V8 engine, it signaled a new standard of performance and refinement, becoming the starting point of the Genesis brand.",
+    kr:"2007년 뉴욕 오토쇼에서 공개된 컨셉 제네시스는 현대자동차의 프리미엄 세단 시장 진입을 알린 모델이다. 후륜구동 플랫폼과 타우 V8 엔진을 기반으로 성능과 정제된 품질의 새로운 기준을 제시하며, 제네시스 브랜드의 출발점이 되었다." },
+  { no:4, model:"Genesis Coupe Concept", year:2007, cat:"concept",
+    en:"Could a Korean automaker build an accessible high-performance sports car? Following the Concept Genesis sedan, Hyundai unveiled the Concept Genesis Coupe at the 2007 Los Angeles Auto Show. The production Genesis Coupe launched in 2009 and became Hyundai's first dedicated rear-wheel-drive sports car.",
+    kr:"컨셉 제네시스 세단에 이어, 현대는 2007년 LA 오토쇼에서 컨셉 제네시스 쿠페를 공개했다. 양산형 제네시스 쿠페는 2009년 출시되었으며, 현대 최초의 전용 후륜구동 스포츠카로서 브랜드의 퍼포먼스 포지션을 재정립했다." },
+  { no:5, model:"HND-6 (BLUE²)", year:2011, cat:"concept",
+    en:"What if a luxury sedan ran on hydrogen instead of gasoline? The HND-6 Blue² made its world premiere at the 2011 Seoul Motor Show — Hyundai's first sedan-style Fuel Cell Electric Vehicle. Blue² demonstrated that Hyundai's hydrogen ambitions extended beyond SUVs, a direction that materialized in the 2013 Tucson FCEV and later the NEXO.",
+    kr:"HND-6 Blue²는 2011년 서울 모터쇼에서 세계 최초로 공개된 현대의 첫 세단형 수소연료전지차다. Blue²는 현대의 수소 기술이 SUV를 넘어 세단 영역으로 확장되었음을 보여줬다. 이 방향성은 2013년 투싼 FCEV와 이후 NEXO로 이어졌다." },
+  { no:6, model:"HCD-14 (Genesis Concept)", year:2013, cat:"concept",
+    en:"What concept car accurately predicted the look of the next-generation Genesis? The HCD-14 debuted at the 2013 North American International Auto Show in Detroit. AutoWeek named it Best Concept of NAIAS 2013. The HCD-14 directly previewed the second-generation Hyundai Genesis (DH), launched in 2014.",
+    kr:"HCD-14는 2013년 디트로이트 북미 국제 오토쇼에서 공개되었다. 오토위크는 이 차를 NAIAS 2013 최고의 컨셉카로 선정했다. HCD-14는 2014년 출시된 2세대 현대 제네시스(DH)의 디자인 방향성을 정확히 예고했으며, 해당 디자인 요소 일부는 에쿠스에도 이어졌다." },
+  { no:7, model:"HND-9", year:2013, cat:"concept",
+    en:"What does Hyundai's sports coupe of the future look like? The HND-9 was unveiled at the 2013 Seoul Motor Show as the ninth concept from Hyundai's Namyang R&D Center. The HND-9 was widely anticipated as a next-generation Genesis Coupe study, but its design DNA directly influenced the Genesis G70.",
+    kr:"HND-9은 2013년 서울 모터쇼에서 공개된 현대 남양 연구소의 아홉 번째 컨셉카다. HND-9은 차세대 제네시스 쿠페로 기대를 모았으나 양산으로 이어지지 않았다. 그러나 이 컨셉카의 디자인 DNA는 제네시스 G70에 직접적으로 반영되었다." },
+  { no:8, model:"HCD-16 (Vision G Concept)", year:2015, cat:"concept",
+    en:"How could a single concept car reshape the future of a brand? The HCD-16 'Vision G' concept marked a defining moment for Genesis, introducing its vision of understated luxury. Emphasizing elegance over excess and human-centered design, it established a new design language that carried into the G90 and GV80.",
+    kr:"HCD-16 '비전 G'는 제네시스가 지향하는 럭셔리의 방향성을 처음으로 명확히 드러낸 컨셉카다. 과시보다 절제된 우아함, 인간 중심의 디자인 철학을 바탕으로 브랜드의 새로운 디자인 언어를 제시했으며, 이후 G90과 GV80 등 양산차에 이어지며 제네시스 정체성의 출발점이 되었다." },
+  { no:9, model:"HED-10 (New York Concept)", year:2016, cat:"concept",
+    en:"What does the first concept from a brand-new luxury division look like? The New York Concept was unveiled at the 2016 New York International Auto Show — the first concept bearing only the Genesis badge after the brand's formal separation from Hyundai. It directly previewed the production G70, which won the 2019 North American Car of the Year.",
+    kr:"뉴욕 컨셉은 2016년 뉴욕 국제 오토쇼에서 공개되었다. 2015년 11월 현대로부터 공식 독립된 후 제네시스 단독 배지를 단 첫 번째 컨셉카다. 뉴욕 컨셉은 2017년 출시된 양산형 제네시스 G70을 정확하게 예고했으며, G70은 2019년 북미 올해의 차를 수상했다." },
+  { no:10, model:"GV80 Concept", year:2017, cat:"concept",
+    en:"What happens when Genesis announces it's entering the SUV market? The GV80 Concept debuted at the 2017 New York International Auto Show as the first SUV concept under the Genesis name. Its 'Beauty of White Space' interior philosophy defined the Genesis SUV identity. The production GV80 launched January 15, 2020.",
+    kr:"GV80 컨셉은 2017년 뉴욕 국제 오토쇼에서 제네시스 최초의 SUV 컨셉카로 공개되었다. '여백의 미' 인테리어 철학 등 이후 제네시스 SUV의 정체성을 규정하는 디자인 언어를 처음으로 선보였다. 양산형 GV80은 2020년 1월 15일 서울에서 출시되었다." },
+  { no:11, model:"Essentia Concept (Hard)", year:2018, cat:"concept",
+    en:"What does a Genesis electric supercar look like? The Essentia Concept was globally unveiled at the 2018 New York International Auto Show — Genesis's first BEV concept and first grand tourer. It won the 2019 Gold IDEA Award from the Industrial Designers Society of America. The Essentia defined the electric GT ambition of the Genesis brand.",
+    kr:"에센시아 컨셉은 2018년 뉴욕 국제 오토쇼에서 제네시스의 첫 순수 전기차 컨셉카이자 첫 그랜드 투어러로 공개되었다. 2019년 미국 산업디자이너협회 골드 IDEA 어워드를 수상했다. 에센시아는 제네시스 브랜드의 전동화 그랜드 투어러 비전을 정의했다." },
+  { no:12, model:"Essentia Concept (Runner)", year:2018, cat:"concept",
+    en:"What does a Genesis electric supercar look like? The Essentia Concept was globally unveiled at the 2018 New York International Auto Show — Genesis's first BEV concept and first grand tourer. It won the 2019 Gold IDEA Award from the Industrial Designers Society of America.",
+    kr:"에센시아 컨셉은 2018년 뉴욕 국제 오토쇼에서 제네시스의 첫 순수 전기차 컨셉카이자 첫 그랜드 투어러로 공개되었다. 2019년 미국 산업디자이너협회 골드 IDEA 어워드를 수상했다. 에센시아는 제네시스 브랜드의 전동화 그랜드 투어러 비전을 정의했다." },
+  { no:13, model:"MINT Concept", year:2019, cat:"concept",
+    en:"What if luxury didn't require size? Genesis unveiled the Mint Concept at Hudson Yards in New York on April 16, 2019. A two-seat, battery-electric city car jointly designed by Genesis studios in Germany, the U.S., and South Korea. The Mint argued that luxury is defined by quality, not dimension.",
+    kr:"민트 컨셉은 2019년 4월 16일 뉴욕 허드슨 야드에서 공개되었다. 독일·미국·한국 제네시스 스튜디오가 공동 디자인한 2인승 순수 전기 시티카다. 민트 컨셉은 전동화 분야에서 제네시스의 방향성을 공식 선언한 모델이다. '럭셔리는 크기가 아닌 품질로 정의된다'는 메시지를 담았다." },
+  { no:14, model:"G80 Magma Concept (China)", year:2024, cat:"concept",
+    en:"What does Genesis performance look like for the world's most competitive EV market? The G80 EV Magma Concept was world-premiered at Auto China (Beijing Motor Show) in April 2024. It marked the second electric model in Genesis's Magma high-performance sub-program.",
+    kr:"G80 EV 마그마 컨셉은 2024년 4월 베이징 모터쇼에서 중국 맞춤형 일렉트리파이드 G80 페이스리프트와 함께 세계 최초로 공개되었다. G80 EV 마그마는 제네시스 마그마 고성능 서브프로그램의 두 번째 전동화 모델이다." },
+  { no:15, model:"G90 SE — 89th Academy Awards ①", year:2017, cat:"special",
+    en:"What does a luxury car brand do to introduce itself to Hollywood? For the 89th Academy Awards in February 2017, Genesis partnered with Vanity Fair to create five bespoke, one-of-a-kind G90 flagship sedans — Genesis's first major cultural activation in the U.S. market.",
+    kr:"2017년 2월 제89회 아카데미 시상식을 맞아 제네시스는 배니티 페어와 협업해 5대의 맞춤형 G90 플래그십 세단을 제작했다. 이 활동은 2016년 말 미국 시장 진출 직후 이루어진 제네시스의 첫 번째 대규모 문화 마케팅이었다." },
+  { no:16, model:"G90 SE — 89th Academy Awards ②", year:2017, cat:"special",
+    en:"For the 89th Academy Awards in February 2017, Genesis partnered with Vanity Fair to create five bespoke, one-of-a-kind G90 flagship sedans. A deliberate move to establish luxury credibility on the global entertainment stage.",
+    kr:"2017년 2월 제89회 아카데미 시상식을 맞아 제네시스는 배니티 페어와 협업해 5대의 맞춤형 G90 플래그십 세단을 제작했다. 글로벌 엔터테인먼트 무대에서 럭셔리 브랜드 신뢰도를 구축하기 위한 전략적 선택이었다." },
+  { no:17, model:"G90 SE — 89th Academy Awards ③", year:2017, cat:"special",
+    en:"For the 89th Academy Awards in February 2017, Genesis partnered with Vanity Fair to create five bespoke, one-of-a-kind G90 flagship sedans. This was Genesis's first major cultural activation in the U.S. market.",
+    kr:"2017년 2월 제89회 아카데미 시상식. 제네시스는 배니티 페어와 협업해 5대의 맞춤형 G90 플래그십 세단을 제작했다. 2016년 말 미국 시장 진출 직후 이루어진 제네시스의 첫 번째 대규모 문화 마케팅이었다." },
+  { no:18, model:"G90 SE — 89th Academy Awards ④", year:2017, cat:"special",
+    en:"For the 89th Academy Awards in February 2017, Genesis partnered with Vanity Fair to create five bespoke, one-of-a-kind G90 flagship sedans.",
+    kr:"2017년 2월 제89회 아카데미 시상식을 맞아 제네시스는 배니티 페어와 협업해 5대의 맞춤형 G90 플래그십 세단을 제작했다." },
+  { no:19, model:"G90 SE — 89th Academy Awards ⑤", year:2017, cat:"special",
+    en:"For the 89th Academy Awards in February 2017, Genesis partnered with Vanity Fair to create five bespoke, one-of-a-kind G90 flagship sedans.",
+    kr:"2017년 2월 제89회 아카데미 시상식을 맞아 제네시스는 배니티 페어와 협업해 5대의 맞춤형 G90 플래그십 세단을 제작했다." },
+  { no:20, model:"G90 SE — 90th Oscars · Stardust", year:2018, cat:"special",
+    en:"For the 90th Academy Awards in 2018, Genesis returned with five new G90 Special Edition sedans in partnership with Vanity Fair. The five units were named: A Touch of Sensuality, Stardust, Emerald Dream, The Ruler, and Refined Understatement. The Stardust unit featured pinpoints of light in the headliner simulating a starry sky.",
+    kr:"2018년 제90회 아카데미 시상식을 맞아 제네시스는 배니티 페어와 다시 손잡고 5대의 G90 스페셜 에디션을 선보였다. Stardust 차량의 헤드라이너에는 별이 빛나는 하늘을 재현하는 조명 포인트가 적용되었다." },
+  { no:21, model:"G90 SE — 90th Oscars · A Touch of Sensuality", year:2018, cat:"special",
+    en:"For the 90th Academy Awards in 2018, Genesis returned with five G90 Special Edition sedans. Each with a distinct two-tone exterior and bespoke interior crafted in partnership with Vanity Fair.",
+    kr:"2018년 제90회 아카데미 시상식. 5대의 G90 스페셜 에디션 중 하나. 모두 고유의 투 톤 외장과 맞춤 인테리어를 갖췄다." },
+  { no:22, model:"G90 SE — 90th Oscars · Emerald Dream", year:2018, cat:"special",
+    en:"For the 90th Academy Awards in 2018, Genesis returned with five G90 Special Edition sedans. Each with a distinct two-tone exterior and bespoke interior crafted in partnership with Vanity Fair.",
+    kr:"2018년 제90회 아카데미 시상식. 5대의 G90 스페셜 에디션 중 하나. 모두 고유의 투 톤 외장과 맞춤 인테리어를 갖췄다." },
+  { no:23, model:"G90 SE — 90th Oscars · The Ruler", year:2018, cat:"special",
+    en:"For the 90th Academy Awards in 2018, Genesis returned with five G90 Special Edition sedans. Each with a distinct two-tone exterior and bespoke interior crafted in partnership with Vanity Fair.",
+    kr:"2018년 제90회 아카데미 시상식. 5대의 G90 스페셜 에디션 중 하나. 모두 고유의 투 톤 외장과 맞춤 인테리어를 갖췄다." },
+  { no:24, model:"G90 SE — 90th Oscars · Refined Understatement", year:2018, cat:"special",
+    en:"For the 90th Academy Awards in 2018, Genesis returned with five G90 Special Edition sedans. Each with a distinct two-tone exterior and bespoke interior crafted in partnership with Vanity Fair.",
+    kr:"2018년 제90회 아카데미 시상식. 5대의 G90 스페셜 에디션 중 하나. 모두 고유의 투 톤 외장과 맞춤 인테리어를 갖췄다." },
+  { no:25, model:"Equus by Hermès", year:2013, cat:"special",
+    en:"What happens when world-class craftsmanship shapes a car? Unveiled at the 2013 Seoul Motor Show, the Equus by Hermès was the result of two years of collaboration between Hyundai and Hermès. The interior featured more than 20 handcrafted components, including crocodile leather door panels. Only three units were built.",
+    kr:"에쿠스 by 에르메스는 현대와 에르메스의 2년에 걸친 협업 끝에 탄생했으며, 2013년 서울 모터쇼에서 공개되었다. 에르메스 장인이 직접 제작한 20개 이상의 수공예 구성 요소가 적용되었다. 핸드백과 동일한 크로코다일 가죽 도어 패널이 특징이다. 단 3대만 제작되었다." },
+  { no:26, model:"Equus Limousine (VI) Armored", year:2010, cat:"special",
+    en:"What kind of car does a government choose when security and prestige are both non-negotiable? The Equus VI Armored Limousine was developed for the South Korean Presidential Security Service, delivered September 2009. It featured bulletproof glass, a special alloy body, an automatic fire suppression system, and a powerful V8 engine. Three armored units were delivered to the Blue House.",
+    kr:"에쿠스 VI 방탄 리무진은 현대가 대한민국 대통령 경호처를 위해 개발해 2009년 9월 납품한 의전 차량이다. 방탄 유리, 특수 합금 차체, 자동 화재 진압 시스템, 강력한 V8 엔진이 적용되었다. 총 3대가 청와대에 납품되었다." },
+  { no:27, model:"G90 LWB One of One ①", year:2021, cat:"special",
+    en:"How is a car created for just one person? Genesis launched its One of One bespoke division in Dubai in late 2021. The G90 Long Wheelbase One of One featured completely individualized exterior finishes, unique embroidery patterns, and bespoke interior materials — a one-of-a-kind work of art.",
+    kr:"제네시스는 2021년 말 두바이에서 원오브원 비스포크 프로그램을 런칭했다. G90 롱 휠베이스 원오브원은 완전 개별화된 외장 도장, 고유의 자수 패턴, 맞춤 인테리어 소재가 적용되어 '세상에 단 하나뿐인 예술 작품'을 목표로 제작되었다." },
+  { no:28, model:"G90 LWB One of One ②", year:2021, cat:"special",
+    en:"How is a car created for just one person? Genesis launched its One of One bespoke division in Dubai in late 2021. The G90 Long Wheelbase One of One featured completely individualized exterior finishes, unique embroidery patterns, and bespoke interior materials.",
+    kr:"제네시스는 2021년 말 두바이에서 원오브원 비스포크 프로그램을 런칭했다. G90 롱 휠베이스 원오브원은 완전 개별화된 외장 도장, 고유의 자수 패턴, 맞춤 인테리어 소재가 적용된 비스포크 작품이다." },
+  { no:29, model:"GV80 One of One", year:2021, cat:"special",
+    en:"What defines truly bespoke luxury? The GV80 One of One, unveiled at the Middle East Exclusive Showcase in late 2021, features a bespoke interior with a unique material combination and individual details handcrafted by Genesis artisans. It demonstrated that Genesis's bespoke capabilities extend beyond sedans to the entire SUV lineup.",
+    kr:"21년 말 중동 익스클루시브 쇼케이스에서 공개된 GV80 원오브원은 프로그램 전용 개발된 고유한 소재 조합의 비스포크 인테리어, 제네시스 장인이 직접 작업한 개별 디테일이 적용되었다. 제네시스의 비스포크 능력이 세단을 넘어 SUV 라인업 전반으로 확장됨을 입증했다." },
+  { no:30, model:"G80 One of One", year:2021, cat:"special",
+    en:"What Makes a One-of-One Truly Singular? The Genesis G80 One-of-One Sample Car represents the brand's pursuit of ultimate personalization. Created as a unique specification study, it explores bespoke materials, colors, and craftsmanship beyond standard production — where individuality becomes the highest form of refinement.",
+    kr:"제네시스 G80 원오브원 샘플카는 궁극의 개인화를 향한 브랜드의 실험적 시도이다. 단 하나의 사양으로 제작된 이 차량은 양산을 넘어선 소재, 컬러, 장인정신을 탐구하며, '개인화된 럭셔리'라는 제네시스의 방향성을 상징적으로 보여준다." },
+  { no:31, model:"Equus LZ (1st Gen, 1999)", year:1999, cat:"production",
+    en:"Where does the Genesis lineage actually begin? The first-generation Equus launched in 1999 as Hyundai's first full-size luxury flagship sedan. Sold exclusively in Korea, offered in sedan and long-wheelbase limousine body styles. The original Equus established that Hyundai could compete at the top of the Korean domestic market.",
+    kr:"1세대 에쿠스는 1999년 현대 최초의 풀 사이즈 럭셔리 플래그십 세단으로 출시되었다. 국내 전용으로 판매되었으며 세단과 리무진 롱 휠베이스 바디 타입이 제공되었다. 초대 에쿠스는 이후 모든 제네시스 플래그십 모델의 상업적·기술적 기반을 마련했다." },
+  { no:32, model:"Equus LZ (2004 Update)", year:2004, cat:"production",
+    en:"How does a luxury flagship evolve while staying true to its mission? The 2004 Equus was a mid-cycle update of the first-generation model. Sold only in South Korea, it maintained the long-wheelbase limousine variant that remained a fixture of government and VIP fleets throughout the mid-2000s.",
+    kr:"2004년형 에쿠스는 1세대 모델의 중기 업데이트 버전이다. 국내 전용으로 판매되었으며, 정부 및 VIP 차량으로 활용된 롱 휠베이스 리무진 버전이 2000년대 중반 내내 유지되었다." },
+  { no:33, model:"Equus VI (2nd Gen)", year:2010, cat:"production",
+    en:"How far can luxury evolve? The second-generation Equus VI launched in 2009 (MY 2010) and was the first Equus sold in North America. The Equus VI marked the moment Hyundai definitively entered the global ultra-luxury market, proving its engineering capability in a segment previously dominated by European and Japanese brands.",
+    kr:"2세대 에쿠스 VI는 2009년(MY 2010) 북미에서 처음 판매된 에쿠스다. 2세대 에쿠스 VI는 현대가 글로벌 울트라 럭셔리 시장에 본격 진입한 분기점이 된 모델이다. 이전까지 유럽·일본 브랜드가 독점하던 영역에서 현대의 기술력을 입증했다." },
+  { no:34, model:"Equus L VI (LWB)", year:2010, cat:"production",
+    en:"What defines a car built for leaders? The Equus L VI is the long-wheelbase version of the second-generation Equus. It featured a power-driven footrest, rear-seat leg support, massage system, and separate rear climate controls. The armored variant served as South Korea's presidential state car.",
+    kr:"에쿠스 L VI는 2세대 에쿠스의 롱 휠베이스 버전이다. 전동 풋레스트, 리어 레그 서포트, 마사지 시스템, 후석 독립 공조 시스템이 탑재되었다. 이 플랫폼의 방탄 버전은 대한민국 대통령 공식 의전 차량으로 활용되었다." },
+  { no:35, model:"Genesis BH FL", year:2011, cat:"production",
+    en:"How does a successful model evolve without losing its edge? The Genesis BH FL was a mid-cycle refresh of the first-generation Genesis sedan, launched in 2011. The BH FL kept the Genesis competitive while Hyundai prepared the second generation and served as the foundation for the Genesis Prada collaboration.",
+    kr:"제네시스 BH FL은 1세대 제네시스 세단의 중기 변경 모델로 2011년 출시되었다. BH FL은 현대가 2세대를 준비하는 동안 제네시스의 경쟁력을 유지시켰으며, 같은 해 출시된 제네시스 프라다 콜라보레이션의 기반이 되었다." },
+  { no:36, model:"Genesis Coupe BK FL", year:2011, cat:"production",
+    en:"What happens when a sports coupe grows up? The Genesis Coupe BK FL refreshed Hyundai's first rear-wheel-drive sports car with a revised front fascia and updated exterior styling. The BK FL extended the Genesis Coupe's lifecycle while maintaining its role as the performance halo of the Hyundai lineup.",
+    kr:"제네시스 쿠페 BK FL은 현대 최초의 후륜구동 스포츠카를 새로운 프론트 페이시아와 외관 업데이트로 개선한 모델이다. BK FL은 제네시스 쿠페의 라이프사이클을 연장하며 현대 라인업의 퍼포먼스 헤일로 역할을 유지했다." },
+  { no:37, model:"Genesis Prada", year:2011, cat:"special",
+    en:"What happens when an Italian fashion house designs the interior of a Korean luxury sedan? In 2011, Hyundai partnered with Prada to produce a limited-edition Genesis sedan, developed over two years. The interior was upholstered in Prada's signature Saffiano leather with dark chrome accents echoing Prada handbag hardware.",
+    kr:"2011년 현대는 프라다와 협업해 리미티드 에디션 제네시스 세단을 선보였다. 현대 남양 연구소와 이탈리아 프라다 디자인 센터를 오가며 2년에 걸쳐 개발되었다. 인테리어는 프라다의 시그니처 사피아노 가죽으로 마감했으며, 다크 크롬 디테일은 프라다 핸드백 금속 부자재를 연상시킨다." },
+  { no:38, model:"Genesis DH (2nd Gen)", year:2014, cat:"production",
+    en:"What does the second generation of Korea's most ambitious sedan accomplish? The Genesis DH (second generation) launched in 2014 as a fully redesigned model directly previewed by the HCD-14 concept. The Genesis DH was the last model to carry both the Hyundai and Genesis names before the brand's independence.",
+    kr:"제네시스 DH(2세대)는 HCD-14 컨셉카가 예고한 디자인 그대로 2014년 완전 변경 모델로 출시되었다. 제네시스 DH는 현대와 제네시스 두 이름을 동시에 달고 팔린 마지막 모델이다. 2015년 브랜드 출범 이후 G80으로 개명되며 독립 법인 제네시스 라인업의 기반 모델이 되었다." },
+  { no:39, model:"EQ900 (HI)", year:2016, cat:"production",
+    en:"What truly defines the birth of a luxury brand? The Genesis EQ900 (HI), introduced in 2016, marked the official beginning of Genesis as a standalone luxury brand. As the brand's first flagship sedan, it succeeded the Hyundai Equus. Developed over four years with over 1,200 researchers.",
+    kr:"2016년 출시된 제네시스 EQ900(HI)은 제네시스 브랜드의 출발을 알린 첫 플래그십 세단이다. 기존 에쿠스를 계승하면서도 디자인, 주행 편의 기술, 승차감 전반에서 새로운 럭셔리 기준을 제시했으며, 약 1,200명의 연구진이 4년간 개발에 참여했다." },
+  { no:40, model:"GV80", year:2020, cat:"production",
+    en:"How does a brand that built its reputation on sedans enter the SUV market? The Genesis GV80 redefines luxury SUV design through refined elegance and advanced innovation. With its signature G-Matrix grille, two-line headlamps, and a meticulously crafted interior, it became the brand's global volume leader.",
+    kr:"제네시스 GV80은 정제된 디자인과 첨단 기술이 결합된 럭셔리 SUV의 새로운 기준을 제시한다. G-매트릭스 그릴과 두 줄 헤드램프, 섬세하게 완성된 실내는 시각적 완성도와 주행의 안락함을 동시에 구현한다. 이후 브랜드의 글로벌 판매 주력 모델이 되었다." },
+  { no:41, model:"G80 (3rd Gen)", year:2020, cat:"production",
+    en:"Where Did the Brand's Icon Begin? The Genesis G80 stands as the foundation and symbol of the Genesis brand. With its balance of dynamic elegance, intuitive technology, and refined craftsmanship, it defines the brand's core identity — both its heritage and its continuous evolution.",
+    kr:"제네시스 G80은 브랜드의 시작과 성장을 이끈 핵심 모델로, 제네시스의 정체성을 상징한다. 역동성과 우아함의 균형, 직관적인 기술, 정제된 장인정신을 통해 현대적 럭셔리를 구현한다. 브랜드의 출발점이자 진화를 보여주는 모델로서 제네시스 헤리티지의 중심에 자리한다." },
+  { no:42, model:"G70 F/L", year:2020, cat:"production",
+    en:"How does proven performance evolve further? The G70 Facelift (MY 2021) refreshed the compact performance sedan that had won the 2019 North American Car of the Year. It maintained the G70's role as the performance benchmark of the Genesis range.",
+    kr:"G70 F/L(MY 2021)은 2019년 북미 올해의 차를 수상한 컴팩트 퍼포먼스 세단의 부분 변경 모델이다. G70 F/L은 브랜드가 SUV 라인업 확장에 집중하는 동안 제네시스에서 가장 호평받은 모델의 라이프사이클을 연장했다." },
+  { no:43, model:"G90 Stardust", year:2021, cat:"special",
+    en:"How do you create a car for only a select few? The G90 Stardust was announced in June 2020 and limited to exactly 50 units, available only in South Korea. All 50 units sold out immediately upon announcement. The G90 Stardust was the direct precursor to the Genesis One of One program launched in 2021.",
+    kr:"G90 스타더스트는 2020년 6월 발표되었으며, 국내 전용 50대 한정 생산으로 결정되었다. 외관은 상단에 반짝이는 펄 효과의 카본 메탈 도장, 하단에 빅 블랙을 적용한 투 톤 방식으로, 수작업으로만 가능한 도장 공정이 생산 한정의 이유가 되었다. 50대 전량은 발표 즉시 완판되었다." },
+  { no:44, model:"GV70", year:2021, cat:"production",
+    en:"What defines a car that balances luxury and performance? The GV70 launched in 2020 (MY 2021) as a compact luxury SUV positioned below the GV80, designed as the most driver-focused SUV in the Genesis lineup. The GV70 became one of the brand's fastest-growing models globally.",
+    kr:"GV70은 2020년(MY 2021) GV80보다 아래 포지션의 컴팩트 럭셔리 SUV로 출시되었다. 제네시스 SUV 라인업 중 가장 드라이빙 중심으로 설계되었다. GV70은 제네시스 SUV 라인업을 완성했으며, 글로벌 시장에서 가장 빠르게 성장하는 모델 중 하나가 되었다." },
+  { no:45, model:"Electrified G80", year:2021, cat:"ev",
+    en:"What does Genesis use to announce the beginning of its EV era? The Electrified G80 debuted at the 2021 Shanghai Auto Show on April 19 — Genesis's first production battery-electric vehicle. It featured dual electric motors, 400/800V multi-fast charging, V2L, and a solar charging roof.",
+    kr:"G80 EV는 2021년 4월 19일 상하이 모터쇼에서 제네시스 최초의 양산형 순수 전기차로 공개되었다. G80 플랫폼 기반에 듀얼 모터 사륜구동, 400/800V 멀티 급속충전 시스템, 차량 전력 외부 공급(V2L), 솔라 루프가 탑재되었다. G80 EV는 제네시스 전동화 로드맵의 시작을 알린 모델이다." },
+  { no:46, model:"Electrified GV70", year:2022, cat:"ev",
+    en:"How is driving pleasure redefined in an electric car? The Electrified GV70 launched in 2022 as a fully electric version of the GV70. Its dual-motor setup delivers exceptional performance in Boost mode. The Electrified GV70 demonstrated Genesis's ability to deliver performance EV SUVs competing directly with European rivals.",
+    kr:"GV70 EV는 2022년 GV70 컴팩트 럭셔리 SUV의 순수 전기 버전으로 출시되었다. 듀얼 모터 구성으로 부스트 모드에서 탁월한 퍼포먼스를 발휘한다. GV70 EV는 제네시스가 유럽의 기존 경쟁 모델들과 직접 경쟁하는 퍼포먼스 전기 SUV를 만들 수 있음을 증명했다." },
+  { no:47, model:"G80 Sport", year:2024, cat:"production",
+    en:"Where does luxury meet performance? The 2024 Genesis G80 Sport represents a shift in the brand's definition of luxury — from quiet refinement to expressive performance. It reflects Genesis' evolving identity, where elegance and dynamism coexist as one.",
+    kr:"2024년형 제네시스 G80 스포츠는 정제된 고급스러움에서 한 걸음 더 나아가, 감각적이고 역동적인 럭셔리로 확장되는 브랜드의 방향성을 보여준다. 단순한 스포츠 트림을 넘어, 우아함과 퍼포먼스가 공존하는 새로운 정체성을 제시한다." },
+  { no:48, model:"G70 Shooting Brake", year:2024, cat:"production",
+    en:"Who designs a luxury estate wagon for a brand without a single wagon in its history? The G70 Shooting Brake was developed specifically for Europe by Genesis's Germany-based design team. Based on the G70 sedan platform, its architecture was modified behind the B-pillar to create a raked liftgate with a 'floating' roof spoiler and single-piece glass hatch.",
+    kr:"G70 슈팅 브레이크는 제네시스 독일 디자인팀이 유럽 전용으로 개발했으며, 2021년 출시. G70 세단 플랫폼을 기반으로 B필러 뒤쪽 구조를 변경해 플로팅 루프 스포일러와 일체형 글라스 해치를 갖춘 경사형 테일게이트를 구현했다." }
+];
+
+const catLabel = { concept:'Concept', production:'Production', special:'Special Ed.', ev:'EV' };
+const catCls   = { concept:'tag-concept', production:'tag-production', special:'tag-special', ev:'tag-ev' };
+
+let currentIdx = 0;
+
+function makeCard(v) {
+  const d = document.createElement('div');
+  d.className = 'card';
+  d.dataset.cat = v.cat;
+  const padNo = String(v.no).padStart(2,'0');
+  d.innerHTML = `
+    <div class="card-image">
+      <div class="ph"><div class="ph-num">${padNo}</div></div>
+      <div class="card-tag ${catCls[v.cat]}">${catLabel[v.cat]}</div>
+    </div>
+    <div class="card-body">
+      <div class="card-no">NO. ${padNo}</div>
+      <div class="card-model">${v.model}</div>
+      <div class="card-year">${v.year}</div>
+      <div class="card-excerpt">${v.en.slice(0,100)}…</div>
+    </div>`;
+  d.addEventListener('click', () => openModal(v.no - 1));
+  return d;
+}
+
+function render(list) {
+  const g = document.getElementById('grid');
+  g.innerHTML = '';
+  list.forEach(v => g.appendChild(makeCard(v)));
+  document.getElementById('count-txt').textContent = `${list.length} Vehicles`;
+}
+
+render(vehicles);
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.f;
+    render(f === 'all' ? vehicles : vehicles.filter(v => v.cat === f));
+  });
+});
+
+function openModal(idx) {
+  currentIdx = idx;
+  const v = vehicles[idx];
+  const padNo = String(v.no).padStart(2,'0');
+  document.getElementById('modal-img').innerHTML = `<div class="ph"><div class="ph-num">${padNo}</div></div>`;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="m-no">NO. ${padNo} — ${catLabel[v.cat]}</div>
+    <h2 class="m-model">${v.model}</h2>
+    <div class="m-year">${v.year}</div>
+    <p class="m-story-label">Story — English</p>
+    <p class="m-story-en">${v.en}</p>
+    <p class="m-story-kr">${v.kr}</p>
+    <div class="modal-nav">
+      <button class="mnav-btn" id="mprev" ${idx===0?'disabled':''}>← Prev</button>
+      <button class="mnav-btn" id="mnext" ${idx===vehicles.length-1?'disabled':''}>Next →</button>
+    </div>`;
+  document.getElementById('mprev').addEventListener('click', () => { if(currentIdx>0) openModal(currentIdx-1); });
+  document.getElementById('mnext').addEventListener('click', () => { if(currentIdx<vehicles.length-1) openModal(currentIdx+1); });
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('overlay').addEventListener('click', e => { if(e.target===document.getElementById('overlay')) closeModal(); });
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape') closeModal();
+  const o = document.getElementById('overlay');
+  if(!o.classList.contains('open')) return;
+  if(e.key==='ArrowRight' && currentIdx<vehicles.length-1) openModal(currentIdx+1);
+  if(e.key==='ArrowLeft'  && currentIdx>0) openModal(currentIdx-1);
+});
+</script>
+</body>
+</html>
